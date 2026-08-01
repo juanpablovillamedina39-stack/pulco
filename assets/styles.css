@@ -605,3 +605,5 @@ body {
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+/* El atributo hidden debe ganarle a cualquier display del CSS */
+[hidden] { display: none !important; }
