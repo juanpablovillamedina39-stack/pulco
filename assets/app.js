@@ -1024,6 +1024,7 @@ function tidySpaces(text) {
         body.classList.remove('is-loading');
         body.textContent = fallbackText;
         box.dataset.plain = fallbackText;
+        box.querySelector('.result__title').innerHTML += ' <span class="badge badge--off">básico</span>';
         toast('IA no disponible (' + err.message + '). Te dejo la versión básica.', true);
       });
     }
