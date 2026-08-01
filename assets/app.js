@@ -402,10 +402,12 @@
     return text.replace(new RegExp(pre + safe + post, 'gi'), to);
   }
 
-  function tidySpaces(text) {
+function tidySpaces(text) {
     return text
       .replace(/[^\S\n\r]{2,}/g, ' ')
-      .replace(/\s+([,.;:!?])/g, '$1')
+      .replace(/[^\S\n\r]+([,.;:!?…])/g, '$1')
+      .replace(/([,;:])(?:\s*\1)+/g, '$1')
+      .replace(/,+\s*([.!?…])/g, '$1')
       .replace(/^[^\S\n\r]+|[^\S\n\r]+$/gm, '');
   }
 
