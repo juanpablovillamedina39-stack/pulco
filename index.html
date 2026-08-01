@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulcro · Corrector de ortografía y estilo</title>
+<meta name="description" content="Corrector de ortografía, gramática y estilo en español. Resalta errores, entrega el texto corregido listo para copiar y propone versiones alternativas.">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-glow bg-glow--pink" aria-hidden="true"></div>
+<div class="bg-glow bg-glow--cyan" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M6 24 L14 6 L18 6 L26 24" fill="none" stroke="url(#g1)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M10 18 H22" fill="none" stroke="url(#g1)" stroke-width="3" stroke-linecap="round"/>
+      <defs>
+        <linearGradient id="g1" x1="0" y1="0" x2="32" y2="32">
+          <stop offset="0%" stop-color="#ff2e88"/>
+          <stop offset="100%" stop-color="#22d3ee"/>
+        </linearGradient>
+      </defs>
+    </svg>
+    <div class="brand__text">
+      <strong>Pulcro</strong>
+      <span>Ortografía, gramática y estilo</span>
+    </div>
+  </div>
+
+  <div class="topbar__actions">
+    <label class="select-wrap" title="Idioma del texto">
+      <span class="sr-only">Idioma</span>
+      <select id="lang" class="select">
+        <option value="es" selected>Español</option>
+        <option value="auto">Detectar idioma</option>
+        <option value="en-US">Inglés (EE. UU.)</option>
+        <option value="en-GB">Inglés (Reino Unido)</option>
+      </select>
+    </label>
+    <button id="btn-theme" class="icon-btn" type="button" title="Cambiar tema" aria-label="Cambiar tema">◐</button>
+    <button id="btn-settings" class="icon-btn" type="button" title="Ajustes de IA" aria-label="Ajustes de IA">⚙</button>
+  </div>
+</header>
+
+<main class="layout">
+
+  <!-- ================= COLUMNA IZQUIERDA: EDITOR ================= -->
+  <section class="panel panel--editor">
+    <div class="panel__head">
+      <h2 class="panel__title">Tu texto</h2>
+      <div class="panel__head-actions">
+        <label class="switch" title="Revisar solo mientras escribes">
+          <input type="checkbox" id="auto-check" checked>
+          <span class="switch__track"><span class="switch__dot"></span></span>
+          <span class="switch__label">Auto</span>
+        </label>
+        <button id="btn-paste" class="btn btn--ghost btn--sm" type="button">Pegar</button>
+        <button id="btn-clear" class="btn btn--ghost btn--sm" type="button">Limpiar</button>
+      </div>
+    </div>
+
+    <div class="editor" id="editor-wrap">
+      <div class="editor__highlights" id="highlights" aria-hidden="true"></div>
+      <textarea id="input" class="editor__input" spellcheck="false" autocomplete="off"
+        placeholder="Escribe o pega aquí tu pregunta o tu texto…&#10;&#10;Ejemplo: «Ola, aver si me ayudas: q programa usas para editar tus bidios?»"></textarea>
+    </div>
+
+    <div class="meter" id="meter">
+      <span><b id="m-words">0</b> palabras</span>
+      <span><b id="m-chars">0</b> caracteres</span>
+      <span><b id="m-read">0 s</b> de lectura</span>
+      <span class="meter__score" id="m-score">Sin revisar</span>
+    </div>
+
+    <div class="row-actions">
+      <button id="btn-check" class="btn btn--primary" type="button">
+        <span class="btn__spin" hidden></span>
+        <span class="btn__text">Revisar texto</span>
+      </button>
+      <button id="btn-fix-all" class="btn btn--secondary" type="button" disabled>Aplicar todas las correcciones</button>
+      <kbd class="hint">Ctrl + Enter</kbd>
+    </div>
+
+    <div id="tips" class="tips" hidden></div>
+  </section>
+
+  <!-- ================= COLUMNA DERECHA: RESULTADOS ================= -->
+  <section class="panel panel--results">
+    <nav class="tabs" role="tablist">
+      <button class="tab is-active" data-tab="errors" role="tab" type="button">
+        Errores <span class="pill" id="count-errors">0</span>
+      </button>
+      <button class="tab" data-tab="fixed" role="tab" type="button">Texto corregido</button>
+      <button class="tab" data-tab="styles" role="tab" type="button">Versiones</button>
+      <button class="tab" data-tab="stats" role="tab" type="button">Mi progreso</button>
+    </nav>
+
+    <!-- TAB ERRORES -->
+    <div class="tabpane is-active" data-pane="errors">
+      <div class="legend">
+        <span class="legend__item"><i class="dot dot--spell"></i>Ortografía</span>
+        <span class="legend__item"><i class="dot dot--gram"></i>Gramática</span>
+        <span class="legend__item"><i class="dot dot--style"></i>Estilo y puntuación</span>
+      </div>
+      <div id="errors-list" class="cards">
+        <div class="empty">
+          <div class="empty__icon">✦</div>
+          <p class="empty__title">Aún no hay nada que revisar</p>
+          <p class="empty__sub">Escribe algo a la izquierda y pulsa <b>Revisar texto</b>.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB TEXTO CORREGIDO -->
+    <div class="tabpane" data-pane="fixed">
+      <div class="output-head">
+        <span class="output-label">Versión corregida <small>(los cambios van resaltados)</small></span>
+        <div class="output-head__actions">
+          <button id="btn-copy-fixed" class="btn btn--primary btn--sm" type="button">Copiar</button>
+          <button id="btn-use-fixed" class="btn btn--ghost btn--sm" type="button">Usar en el editor</button>
+        </div>
+      </div>
+      <div id="fixed-text" class="output" aria-live="polite">
+        <p class="muted">Revisa tu texto para ver aquí la versión limpia.</p>
+      </div>
+    </div>
+
+    <!-- TAB VERSIONES -->
+    <div class="tabpane" data-pane="styles">
+      <p class="pane-intro">Elige cómo quieres que suene. <span id="ai-badge" class="badge badge--off">Modo básico</span></p>
+
+      <div class="seg" id="mode-seg" role="group" aria-label="Dónde generar la versión">
+        <button class="seg__btn is-active" type="button" data-mode="app">Generar aquí</button>
+        <button class="seg__btn" type="button" data-mode="claude">Abrir en Claude</button>
+      </div>
+      <p class="seg__hint" id="mode-hint"></p>
+
+      <div class="style-grid" id="style-grid"></div>
+      <div id="style-output" class="style-output">
+        <div class="empty empty--sm">
+          <p class="empty__sub">Toca un estilo para generar la alternativa.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB PROGRESO -->
+    <div class="tabpane" data-pane="stats">
+      <div class="stat-row">
+        <div class="stat"><b id="s-checks">0</b><span>revisiones</span></div>
+        <div class="stat"><b id="s-errors">0</b><span>errores detectados</span></div>
+        <div class="stat"><b id="s-words">0</b><span>palabras escritas</span></div>
+        <div class="stat"><b id="s-rate">100%</b><span>palabras correctas</span></div>
+      </div>
+      <h3 class="sub-title">Tus errores más repetidos</h3>
+      <div id="top-errors" class="top-errors">
+        <p class="muted">Todavía no tengo suficientes datos. Revisa algunos textos y aquí verás tus fallos recurrentes.</p>
+      </div>
+      <h3 class="sub-title">Mi diccionario <small id="dict-count"></small></h3>
+      <div id="dict-list" class="chips">
+        <p class="muted">Aquí aparecerán las palabras que marques como correctas (marcas, nombres, jerga).</p>
+      </div>
+      <button id="btn-reset-stats" class="btn btn--ghost btn--sm danger" type="button">Borrar mis datos</button>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>Corrección con <a href="https://languagetool.org" target="_blank" rel="noopener">LanguageTool</a> · Tu texto y tu clave nunca salen de tu navegador.</span>
+</footer>
+
+<!-- ================= MODAL AJUSTES ================= -->
+<div class="modal" id="modal" hidden>
+  <div class="modal__backdrop" data-close></div>
+  <div class="modal__box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal__head">
+      <h2 id="modal-title">Reescrituras con IA <span class="badge badge--opt">opcional</span></h2>
+      <button class="icon-btn" type="button" data-close aria-label="Cerrar">✕</button>
+    </div>
+    <div class="modal__body">
+      <p class="modal__note">
+        La corrección de ortografía y gramática funciona <b>gratis y sin clave</b>.
+        Esto es solo para las versiones alternativas.
+        La clave se guarda solo en este navegador (<code>localStorage</code>) y viaja directo al proveedor.
+      </p>
+
+      <div class="warn warn--tip">
+        <b>¿No quieres pagar nada?</b> Dos caminos: saca una clave gratis de
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>
+        y elige Gemini aquí abajo, o usa el modo <b>Abrir en Claude</b> de la pestaña
+        <i>Versiones</i>, que trabaja con tu suscripción y no necesita ninguna clave.
+      </div>
+
+      <label class="field">
+        <span class="field__label">Proveedor</span>
+        <select id="ai-provider" class="select select--block">
+          <option value="none">Sin IA (modo básico)</option>
+          <option value="gemini">Google · Gemini (clave gratis)</option>
+          <option value="anthropic">Anthropic · Claude (de pago)</option>
+          <option value="openai">OpenAI (de pago)</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span class="field__label">API key</span>
+        <input id="ai-key" class="input" type="password" placeholder="AIza… / sk-…" autocomplete="off" spellcheck="false">
+      </label>
+
+      <label class="field">
+        <span class="field__label">Modelo</span>
+        <input id="ai-model" class="input" type="text" placeholder="gemini-2.5-flash" spellcheck="false">
+        <small class="field__hint">
+          Gemini: <code>gemini-2.5-flash</code> (nivel gratuito) o <code>gemini-flash-latest</code>.
+          Claude: <code>claude-sonnet-5</code> · <code>claude-haiku-4-5-20251001</code>.
+          OpenAI: <code>gpt-4o-mini</code>.
+        </small>
+      </label>
+
+      <div class="warn">
+        <b>Ojo:</b> no subas tu clave al repositorio. Se escribe aquí, en tu navegador, y ya.
+        En el nivel gratuito de Gemini, Google puede usar lo que envíes para mejorar sus productos:
+        no le pases textos confidenciales.
+      </div>
+    </div>
+    <div class="modal__foot">
+      <button id="btn-save-settings" class="btn btn--primary" type="button">Guardar</button>
+      <button class="btn btn--ghost" type="button" data-close>Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
