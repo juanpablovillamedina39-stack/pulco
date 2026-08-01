@@ -75,7 +75,7 @@
   };
 
   var DEFAULT_MODEL = {
-    gemini: 'gemini-2.5-flash',
+    gemini: 'gemini-flash-latest',
     anthropic: 'claude-sonnet-5',
     openai: 'gpt-4o-mini'
   };
